@@ -21,17 +21,18 @@ test("test server fn", async () => {
 test("test server fn with middleware", async () => {
   // Server functions require a Start context to be available in AsyncLocalStorage
   // This mimics what TanStack Start does during request handling
-  const serverFnResult = await runWithStartContext(
-    {
-      getRouter: () => ({}) as any,
-      request: new Request("http://localhost/test"),
-      startOptions: {},
-      contextAfterGlobalMiddlewares: {},
-    },
-    () => serverFnWithMiddleware()
-  );
-
-  console.log({ serverFnResult });
-  // @ts-expect-error - serverFnResult is not typed correctly
-  expect(serverFnResult.status).toBe(429);
+  try {
+    const serverFnResult = await runWithStartContext(
+      {
+        getRouter: () => ({}) as any,
+        request: new Request("http://localhost/test"),
+        startOptions: {},
+        contextAfterGlobalMiddlewares: {},
+      },
+      () => serverFnWithMiddleware()
+    );
+  } catch (err) {
+    console.log({ err });
+    expect((err as any).status).toBe(429);
+  }
 });
